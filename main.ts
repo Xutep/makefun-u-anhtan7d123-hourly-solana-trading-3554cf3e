@@ -185,9 +185,10 @@ function decideTargets(seq: number): void {
     const r = ret(sym, LOOKBACK);
     const rs = ret(sym, SHORT_LOOKBACK);
     const rel = r - marketRet;
-    const ema24 = ema((closes.get(sym) ?? []).slice(-72), 24);
-    const eligible = r > 0 || (alloc > 0.3 && rel > 0.01 && lastClose(sym) > ema24);
-    if (!eligible) continue;
+    // Strict gate: only hold a symbol that is above where it was 48 bars
+    // ago. A relative-strength exception here chases counter-trend bounces
+    // at full size, which backtests on the dev window punished heavily.
+    if (r <= 0) continue;
     const score = (0.7 * r + 0.5 * rs + 0.4 * rel) / (volatility(sym) + 0.002);
     scored.push({ symbol: sym, score });
   }
